@@ -11,6 +11,8 @@ interface EvalGraphProps {
   onSelect: (ply: number) => void;
 }
 
+const MARKED = ["brilliant", "great", "inaccuracy", "miss", "mistake", "blunder"];
+
 // Repère interne du SVG (étiré à la taille du conteneur)
 const W = 600;
 const H = 100;
@@ -28,7 +30,9 @@ export function EvalGraph({ evals, results, ply, onSelect }: EvalGraphProps) {
 
   return (
     <svg
-      className="block h-20 w-full cursor-pointer rounded-lg bg-graph-bg"
+      className="block h-16 w-full cursor-pointer rounded-lg bg-graph-bg sm:h-20"
+      role="img"
+      aria-label="Courbe d’évaluation de la partie"
       viewBox={`0 0 ${W} ${H}`}
       preserveAspectRatio="none"
       onClick={(e) => {
@@ -40,7 +44,7 @@ export function EvalGraph({ evals, results, ply, onSelect }: EvalGraphProps) {
       <line className="stroke-graph-axis" x1={0} y1={H / 2} x2={W} y2={H / 2} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
       <line className="stroke-move-best" x1={x(ply)} y1={0} x2={x(ply)} y2={H} strokeWidth={2} vectorEffect="non-scaling-stroke" />
       {results.map((r, i) =>
-        r && ["inaccuracy", "mistake", "blunder", "best"].includes(r.cls) && evals[i + 1] ? (
+        r && MARKED.includes(r.cls) && evals[i + 1] ? (
           <circle
             key={i}
             cx={x(i + 1)}

@@ -1,3 +1,4 @@
+import { MoveBadge } from "@/components/ui/Badge";
 import { playerAccuracy } from "@/lib/analysis";
 import { MOVE_CLASSES, MOVE_CLASS_ORDER } from "@/lib/constants";
 import type { MoveResult } from "@/types/chess";
@@ -31,14 +32,14 @@ export function Summary({ results, white, black }: SummaryProps) {
         ))}
       </div>
 
-      <div className="mt-6 grid grid-moves gap-y-2 text-sm">
+      <div className="mt-6 grid grid-summary items-center gap-y-2 text-sm">
         {MOVE_CLASS_ORDER.map((cls) => (
           <div key={cls} className="contents">
             <span className="text-center font-mono text-base font-semibold" style={{ color: MOVE_CLASSES[cls].color }}>
               {count("w", cls)}
             </span>
             <span className="flex items-center justify-center gap-2 text-ink">
-              <span className="size-2 rounded-full" style={{ background: MOVE_CLASSES[cls].color }} />
+              <MoveBadge cls={cls} />
               {MOVE_CLASSES[cls].label}
             </span>
             <span className="text-center font-mono text-base font-semibold" style={{ color: MOVE_CLASSES[cls].color }}>

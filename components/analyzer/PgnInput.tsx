@@ -24,13 +24,14 @@ export function PgnInput({ error, onAnalyse }: PgnInputProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 p-5">
       <div>
-        <h3 className="font-display text-2xl text-cream">Nouvelle analyse</h3>
+        <h3 className="font-display text-2xl text-cream">Importer une partie</h3>
         <p className="mt-1 text-sm text-ink-soft">
-          Sur chess.com : fin de partie → <b className="text-ink">Partager</b> → <b className="text-ink">PGN</b> → Copier.
+          Joue directement sur l’échiquier, ou colle un PGN. Sur chess.com : fin de partie → <b className="text-ink">Partager</b> → <b className="text-ink">PGN</b> → Copier.
         </p>
       </div>
 
       <textarea
+        aria-label="PGN de la partie"
         value={pgn}
         onChange={(e) => setPgn(e.target.value)}
         placeholder={PLACEHOLDER}
@@ -38,7 +39,11 @@ export function PgnInput({ error, onAnalyse }: PgnInputProps) {
         className="scroll-thin min-h-40 w-full flex-1 resize-none rounded-xl border border-line bg-background p-4 font-mono text-xs leading-relaxed text-ink outline-none transition placeholder:text-muted focus:border-gold"
       />
 
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
 
       <div className="flex items-center gap-2">
         <label htmlFor="depth" className="text-sm text-muted">

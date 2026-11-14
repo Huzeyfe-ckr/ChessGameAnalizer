@@ -31,6 +31,13 @@
   --color-graph-bg: #3a332b;
   --color-graph-axis: #6b6156;
 
+  --color-sq-selected: rgb(96 168 92 / 0.6);
+  --color-sq-target: rgb(20 18 14 / 0.28);
+
+  --color-move-brilliant: #1fb8a4;
+  --color-move-great: #5c8fd6;
+  --color-move-book: #b08a5f;
+  --color-move-miss: #d96a93;
   --color-move-best: #81b64c;
   --color-move-excellent: #96bc4b;
   --color-move-good: #95af8a;
@@ -113,9 +120,14 @@ body {
   grid-template-columns: var(--spacing-move-num) 1fr 1fr;
 }
 
+/* Résumé : compte des Blancs | catégorie | compte des Noirs */
+@utility grid-summary {
+  grid-template-columns: 3rem 1fr 3rem;
+}
+
 /* Hauteur du panneau d'analyse sur mobile */
 @utility h-panel-mobile {
-  height: 70svh;
+  height: 78svh;
 }
 
 /* Pièces de l'échiquier 2D : taille relative à l'échiquier (container query) */
@@ -142,9 +154,44 @@ body {
 }
 
 @utility move-badge-board {
-  width: 4.6cqw;
-  height: 4.6cqw;
-  font-size: 2.3cqw;
+  width: 5cqw;
+  height: 5cqw;
+}
+
+/* Case du roi en échec */
+.sq-check {
+  background: radial-gradient(circle, rgb(250 65 45 / 0.85) 0%, rgb(250 65 45 / 0.45) 45%, transparent 75%);
+}
+
+/* Capture possible : les quatre coins de la case sont marqués */
+.sq-capture {
+  background: radial-gradient(circle, transparent 0 78%, var(--color-sq-target) 79%);
+}
+
+/* Petites animations : pièce qui se pose, badge qui apparaît */
+@keyframes piece-land {
+  from {
+    transform: scale(1.18);
+  }
+}
+
+@keyframes badge-pop {
+  from {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.2);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .piece-land {
+    animation: piece-land 160ms ease-out;
+  }
+
+  .badge-pop {
+    animation: badge-pop 220ms ease-out;
+  }
 }
 
 .piece-white {

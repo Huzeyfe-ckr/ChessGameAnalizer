@@ -19,13 +19,17 @@ Tu colles le PGN d'une partie chess.com, et l'application évalue chaque coup, r
 
 ## Fonctionnalités
 
+- **Échiquier interactif** : joue les coups au clic, au glisser-déposer ou au clavier, avec coups légaux affichés, roque, prise en passant et choix de la promotion
 - **Import d'un PGN chess.com** (les commentaires d'horloge `{[%clk …]}` sont gérés) ou d'une simple liste de coups (`1. e4 e5 2. Nf3 …`)
-- **Analyse de chaque position** par Stockfish, avec une profondeur réglable de 10 à 18
-- **Classification des coups**, comme sur chess.com : Meilleur coup ★, Excellent, Bon, Forcé, Imprécision ?!, Erreur ?, Gaffe ??
+- **Analyse de chaque position** par Stockfish, avec une profondeur réglable de 10 à 18 ; les positions explorées à la main sont analysées à la volée
+- **Badges de classification** : Brillant !!, Coup clé !, Meilleur coup ★, Excellent, Bon, Théorique, Forcé, Imprécision ?!, Coup manqué, Erreur ?, Gaffe ??
+- **Explications en français** pour chaque coup : matériel gagné ou perdu, menace, meilleur coup et suite proposée, variation de l'évaluation
+- **Variantes d'entraînement** : depuis n'importe quel coup, joue autre chose pour explorer, puis reviens à la ligne principale (boutons « Réessayer » et « Jouer le meilleur coup »)
+- **Suggestions** : flèche du coup conseillé et suite du moteur, activables ou non
+- **Sons** (synthétisés, sans fichier audio) et **vibrations** sur mobile pour les coups, prises, échecs, roques, promotions et fins de partie, chacun avec son réglage
 - **Précision de chaque joueur**, et le nombre de coups dans chaque catégorie
-- **Meilleur coup** affiché par une flèche sur l'échiquier, avec la variante proposée par le moteur
 - **Barre d'évaluation** et **graphique de la partie** (cliquable pour aller à un coup)
-- **Navigation au clavier** (← →, Début, Fin) et plateau retournable
+- **Navigation** : boutons et clavier (← →, ↑ ↓, Début, Fin), plateau retournable
 
 ## Lancer le projet pour faire vos modifications 
 
