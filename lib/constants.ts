@@ -55,15 +55,6 @@ export const PIECE_NAMES: Record<string, { name: string; the: string; a: string 
   k: { name: "roi", the: "le roi", a: "un roi" },
 };
 
-export const PIECE_GLYPHS: Record<string, string> = {
-  k: "♚",
-  q: "♛",
-  r: "♜",
-  b: "♝",
-  n: "♞",
-  p: "♟",
-};
-
 export const EXAMPLE_PGN = `[White "Paul Morphy"]
 [Black "Duc de Brunswick"]
 

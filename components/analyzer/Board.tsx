@@ -5,14 +5,13 @@ import type { KeyboardEvent, PointerEvent } from "react";
 import { Chess } from "chess.js";
 import type { Move, Square } from "chess.js";
 import { MoveBadge } from "@/components/ui/Badge";
-import { PIECE_GLYPHS, PIECE_NAMES } from "@/lib/constants";
+import { PieceImage } from "@/components/ui/PieceImage";
+import { PIECE_NAMES } from "@/lib/constants";
 import { themeVar } from "@/lib/theme";
 import type { Color, MoveClass } from "@/types/chess";
 
 const FILES = "abcdefgh";
 const PROMOTIONS = ["q", "r", "b", "n"] as const;
-/** Force l'affichage « texte » des glyphes de pièces (pas d'émoji). */
-const TEXT_GLYPH = "︎";
 /** Distance (px) à partir de laquelle un appui devient un glisser-déposer. */
 const DRAG_THRESHOLD = 6;
 
@@ -77,12 +76,7 @@ function SuggestionArrow({ move, flipped }: { move: string; flipped: boolean }) 
 }
 
 function Piece({ type, color, className = "" }: { type: string; color: Color; className?: string }) {
-  return (
-    <span className={`glyph piece-size ${color === "w" ? "piece-white" : "piece-black"} ${className}`} aria-hidden="true">
-      {PIECE_GLYPHS[type]}
-      {TEXT_GLYPH}
-    </span>
-  );
+  return <PieceImage type={type} color={color} className={`piece-shadow size-full ${className}`} />;
 }
 
 function pieceLabel(type: string, color: Color): string {
@@ -323,7 +317,7 @@ export function Board({ fen, lastMove, badge, arrow, flipped, onMove, onIllegal 
             ghostRef.current = el;
             placeGhost(el);
           }}
-          className="pointer-events-none absolute z-40 -translate-x-1/2 -translate-y-1/2 scale-110"
+          className="pointer-events-none absolute z-40 size-[12.5cqw] -translate-x-1/2 -translate-y-1/2 scale-110"
         >
           <Piece type={draggedPiece.type} color={draggedPiece.color} />
         </span>
@@ -370,7 +364,7 @@ function PromotionPicker({ color, onPick, onCancel }: { color: Color; onPick: (p
             type="button"
             aria-label={`Promouvoir en ${PIECE_NAMES[piece].name}`}
             onClick={() => onPick(piece)}
-            className="flex size-[15cqw] items-center justify-center rounded-lg bg-sq-dark transition hover:bg-sq-light focus-visible:outline-3 focus-visible:outline-gold"
+            className="flex size-[15cqw] items-center justify-center rounded-lg bg-sq-dark p-[1.5cqw] transition hover:bg-sq-light focus-visible:outline-3 focus-visible:outline-gold"
           >
             <Piece type={piece} color={color} />
           </button>

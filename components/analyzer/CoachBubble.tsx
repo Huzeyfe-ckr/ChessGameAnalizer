@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { MoveBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { PieceImage } from "@/components/ui/PieceImage";
 import { formatEval } from "@/lib/analysis";
 import { BAD_CLASSES, MOVE_CLASSES } from "@/lib/constants";
 import { explainMove } from "@/lib/explain";
@@ -113,8 +114,8 @@ export function CoachBubble({
 
   return (
     <div className="flex gap-3">
-      <span className="glyph hidden size-11 shrink-0 items-center justify-center rounded-full bg-surface-3 text-2xl text-gold sm:flex" aria-hidden="true">
-        ♞{"︎"}
+      <span className="hidden size-11 shrink-0 items-center justify-center rounded-full bg-surface-3 p-2 sm:flex" aria-hidden="true">
+        <PieceImage type="n" color="w" className="size-full" />
       </span>
       <div className="min-w-0 flex-1 rounded-xl rounded-tl-sm bg-cream/5 p-4 ring-1 ring-line" aria-live="polite">
         {content}

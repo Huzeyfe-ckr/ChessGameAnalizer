@@ -162,3 +162,4 @@ La profondeur est le nombre de demi-coups que Stockfish calcule à l'avance. Plu
 
 Ce projet est distribué sous licence **GPL-3.0** (voir `LICENSE`), car il inclut Stockfish, lui-même sous GPL-3.0.
 `chess.js` est sous licence BSD-2-Clause © Jeff Hlywa.
+Les pièces (`public/pieces/cburnett`) sont le jeu « cburnett » de [Colin M.L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett), sous licence GPLv2+ (repris du dépôt [lichess-org/lila](https://github.com/lichess-org/lila)).

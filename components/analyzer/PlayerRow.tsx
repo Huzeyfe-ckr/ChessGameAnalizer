@@ -1,3 +1,4 @@
+import { PieceImage } from "@/components/ui/PieceImage";
 import type { Color } from "@/types/chess";
 
 interface PlayerRowProps {
@@ -15,12 +16,8 @@ export function PlayerRow({ name, color, accuracy }: PlayerRowProps) {
   return (
     <div className="flex h-12 items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-3">
-        <span
-          className={`glyph flex size-9 shrink-0 items-center justify-center rounded-md text-xl ${
-            color === "w" ? "bg-surface-3 piece-white" : "bg-ink-soft piece-black"
-          }`}
-        >
-          ♚{"︎"}
+        <span className={`flex size-9 shrink-0 items-center justify-center rounded-md p-1 ${color === "w" ? "bg-surface-3" : "bg-ink-soft"}`}>
+          <PieceImage type="k" color={color} className="size-full" />
         </span>
         <p className="truncate text-sm font-semibold text-cream">
           {displayName}
