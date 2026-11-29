@@ -34,15 +34,15 @@
   --color-sq-selected: rgb(96 168 92 / 0.6);
   --color-sq-target: rgb(20 18 14 / 0.28);
 
-  --color-move-brilliant: #1fb8a4;
-  --color-move-great: #5c8fd6;
-  --color-move-book: #b08a5f;
-  --color-move-miss: #d96a93;
+  --color-move-brilliant: #26c2a3;
+  --color-move-great: #749bbf;
+  --color-move-book: #a88865;
+  --color-move-miss: #ff7769;
   --color-move-best: #81b64c;
   --color-move-excellent: #96bc4b;
-  --color-move-good: #95af8a;
-  --color-move-forced: #978b7b;
-  --color-move-inaccuracy: #f7c045;
+  --color-move-good: #95b776;
+  --color-move-forced: #97a1ab;
+  --color-move-inaccuracy: #f7c631;
   --color-move-mistake: #ffa459;
   --color-move-blunder: #fa412d;
 

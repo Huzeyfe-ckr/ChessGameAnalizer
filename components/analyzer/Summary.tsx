@@ -39,7 +39,7 @@ export function Summary({ results, white, black }: SummaryProps) {
               {count("w", cls)}
             </span>
             <span className="flex items-center justify-center gap-2 text-ink">
-              <MoveBadge cls={cls} />
+              <MoveBadge cls={cls} className="size-6" />
               {MOVE_CLASSES[cls].label}
             </span>
             <span className="text-center font-mono text-base font-semibold" style={{ color: MOVE_CLASSES[cls].color }}>

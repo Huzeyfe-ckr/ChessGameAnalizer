@@ -13,16 +13,17 @@ export const DEPTH_OPTIONS = [
 ];
 
 /** Couleurs : variables --color-move-* de app/globals.css. */
-export const MOVE_CLASSES: Record<MoveClass, { label: string; phrase: string; symbol: string; color: string }> = {
+/** `symbol` : annotation affichée dans la pastille ; null quand la pastille utilise un pictogramme (components/ui/Badge.tsx). */
+export const MOVE_CLASSES: Record<MoveClass, { label: string; phrase: string; symbol: string | null; color: string }> = {
   brilliant: { phrase: "est un coup brillant", label: "Brillant", symbol: "!!", color: "var(--color-move-brilliant)" },
   great: { phrase: "est le coup clé", label: "Coup clé", symbol: "!", color: "var(--color-move-great)" },
-  best: { phrase: "est le meilleur coup", label: "Meilleur coup", symbol: "★", color: "var(--color-move-best)" },
-  excellent: { phrase: "est excellent", label: "Excellent", symbol: "✓✓", color: "var(--color-move-excellent)" },
-  good: { phrase: "est un bon coup", label: "Bon", symbol: "✓", color: "var(--color-move-good)" },
-  book: { phrase: "est un coup théorique", label: "Théorique", symbol: "book", color: "var(--color-move-book)" },
-  forced: { phrase: "est forcé", label: "Forcé", symbol: "→", color: "var(--color-move-forced)" },
+  best: { phrase: "est le meilleur coup", label: "Meilleur coup", symbol: null, color: "var(--color-move-best)" },
+  excellent: { phrase: "est excellent", label: "Excellent", symbol: null, color: "var(--color-move-excellent)" },
+  good: { phrase: "est un bon coup", label: "Bon", symbol: null, color: "var(--color-move-good)" },
+  book: { phrase: "est un coup théorique", label: "Théorique", symbol: null, color: "var(--color-move-book)" },
+  forced: { phrase: "est forcé", label: "Forcé", symbol: null, color: "var(--color-move-forced)" },
   inaccuracy: { phrase: "est une imprécision", label: "Imprécision", symbol: "?!", color: "var(--color-move-inaccuracy)" },
-  miss: { phrase: "est une occasion manquée", label: "Coup manqué", symbol: "✕", color: "var(--color-move-miss)" },
+  miss: { phrase: "est une occasion manquée", label: "Coup manqué", symbol: null, color: "var(--color-move-miss)" },
   mistake: { phrase: "est une erreur", label: "Erreur", symbol: "?", color: "var(--color-move-mistake)" },
   blunder: { phrase: "est une gaffe", label: "Gaffe", symbol: "??", color: "var(--color-move-blunder)" },
 };
