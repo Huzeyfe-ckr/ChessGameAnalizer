@@ -71,7 +71,7 @@ export interface GameTree {
   imported: boolean;
 }
 
-export type FeedbackKind = "move" | "capture" | "castle" | "check" | "promote" | "end" | "illegal";
+export type FeedbackKind = "move" | "capture" | "castle" | "check" | "promote" | "mate" | "end" | "illegal";
 
 export interface Settings {
   sound: boolean;
