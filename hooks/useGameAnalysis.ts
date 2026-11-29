@@ -26,6 +26,8 @@ export function useGameAnalysis() {
   const [batch, setBatchState] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState("");
+  /** Panne du moteur, affichée à part des erreurs de PGN (onglet « Importer »). */
+  const [engineError, setEngineError] = useState("");
   const [seconds, setSeconds] = useState<number | null>(null);
 
   const treeRef = useRef(tree);
@@ -92,16 +94,19 @@ export function useGameAnalysis() {
         });
         result = toEval(raw, true);
       } catch (e) {
-        setError(`Impossible de démarrer Stockfish : ${e instanceof Error ? e.message : e}`);
+        // Le moteur est inutilisable : on l'abandonne, une nouvelle analyse en relancera un neuf.
+        engineRef.current?.terminate();
+        engineRef.current = null;
+        setEngineError(`Stockfish ne répond pas : ${e instanceof Error ? e.message : e}.`);
+        // L'analyse complète reste « en cours » : « Réessayer » la reprendra là où elle s'est arrêtée.
         jobRef.current = null;
-        batchRef.current = false;
-        setBatchState(false);
         setThinking(false);
         return;
       }
     }
 
     jobRef.current = null;
+    setEngineError("");
     if (!job.discard) publish(target, result);
     void pump();
   }, [publish]);
@@ -179,6 +184,7 @@ export function useGameAnalysis() {
 
   /** (Re)lance l'analyse de toute la ligne principale. */
   const analyseAll = useCallback(() => {
+    setEngineError("");
     batchRef.current = true;
     setBatchState(true);
     setSeconds(null);
@@ -281,6 +287,11 @@ export function useGameAnalysis() {
     progress,
     seconds,
     error,
+    engineError,
+    retryEngine: () => {
+      setEngineError("");
+      void pump();
+    },
     loadPgn,
     reset,
     stop,

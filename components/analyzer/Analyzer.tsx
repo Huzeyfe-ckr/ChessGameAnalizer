@@ -226,6 +226,15 @@ export function Analyzer() {
           </div>
         </header>
 
+        {analysis.engineError && (
+          <div role="alert" className="flex items-center justify-between gap-3 border-b border-line bg-danger/10 px-5 py-2">
+            <p className="text-xs text-danger">{analysis.engineError}</p>
+            <Button size="sm" onClick={analysis.retryEngine}>
+              Réessayer
+            </Button>
+          </div>
+        )}
+
         {batch ? (
           <div className="flex items-center gap-3 border-b border-line px-5 py-3">
             <div className="flex-1">

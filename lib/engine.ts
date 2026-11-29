@@ -18,40 +18,102 @@ interface InfoLine {
 /** Profondeur à partir de laquelle une évaluation provisoire est assez fiable pour être affichée. */
 const MIN_PROGRESS_DEPTH = 8;
 
+/** Délai maximal pour télécharger et démarrer le moteur (fichier WASM d'environ 2 Mo). */
+const STARTUP_TIMEOUT_MS = 30_000;
+
+/**
+ * Stockfish 19 « lite single-threaded » (stockfish.js de Nathan Rugg / Chess.com, GPLv3).
+ * Le fichier .wasm doit se trouver à côté du .js, sous le même nom.
+ */
 const ENGINE_URL = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/stockfish/stockfish.js`;
 
 /** Petit client UCI autour de Stockfish lancé dans un Web Worker. */
 export class StockfishEngine {
   private worker: Worker;
   private listener: ((line: string) => void) | null = null;
+  /** Rejette l'opération en cours si le worker plante. */
+  private fail: ((error: Error) => void) | null = null;
+  /** Erreur fatale : une fois le moteur cassé, toute nouvelle analyse échoue immédiatement. */
+  private broken: Error | null = null;
   private ready: Promise<void>;
 
   constructor() {
     this.worker = new Worker(ENGINE_URL);
     this.worker.onmessage = (e: MessageEvent) => this.listener?.(String(e.data));
-    this.ready = this.command("uci", (l) => l === "uciok").then(() => {
-      this.worker.postMessage("setoption name Hash value 16");
+    // Fichier introuvable (404), WASM invalide ou plantage du moteur : erreurs asynchrones du worker.
+    this.worker.onerror = (e: ErrorEvent) => {
+      e.preventDefault();
+      this.crash(new Error(e.message || "le moteur s’est arrêté de façon inattendue"));
+    };
+    this.worker.onmessageerror = () => this.crash(new Error("message illisible reçu du moteur"));
+    // Un .wasm manquant fait échouer le worker en silence (promesse rejetée côté worker, pas d'« error ») :
+    // on le vérifie nous-mêmes pour ne pas attendre la fin du délai de démarrage.
+    fetch(ENGINE_URL.replace(/\.js$/, ".wasm"), { method: "HEAD" })
+      .then((res) => {
+        if (!res.ok) this.crash(new Error(`fichier du moteur introuvable (HTTP ${res.status})`));
+      })
+      .catch(() => {
+        // Réseau indisponible pour cette vérification : le délai de démarrage prendra le relais.
+      });
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("le moteur met trop de temps à démarrer")), STARTUP_TIMEOUT_MS);
+    });
+    const startup = this.command("uci", (l) => l === "uciok").then(() => {
+      this.worker.postMessage("setoption name Hash value 32");
       // Deux lignes : la seconde sert à repérer les « seuls bons coups ».
       this.worker.postMessage("setoption name MultiPV value 2");
       return this.command("isready", (l) => l === "readyok");
     });
+    this.ready = Promise.race([startup, timeout])
+      .catch((error: Error) => {
+        this.crash(error);
+        throw error;
+      })
+      .finally(() => clearTimeout(timer));
+    // Évite un « unhandled rejection » si aucune analyse n'est demandée.
+    this.ready.catch(() => {});
+  }
+
+  private crash(error: Error) {
+    if (this.broken) return;
+    this.broken = error;
+    this.listener = null;
+    const fail = this.fail;
+    this.fail = null;
+    fail?.(error);
+    this.worker.terminate();
+  }
+
+  /** Envoie une commande et attend la ligne qui la termine ; rejette si le moteur plante entre-temps. */
+  private waitFor(send: () => void, onLine: (line: string, done: () => void) => void): Promise<void> {
+    if (this.broken) return Promise.reject(this.broken);
+    return new Promise((resolve, reject) => {
+      const done = () => {
+        this.listener = null;
+        this.fail = null;
+        resolve();
+      };
+      this.fail = reject;
+      this.listener = (line) => onLine(line, done);
+      send();
+    });
   }
 
   private command(cmd: string, isDone: (line: string) => boolean): Promise<void> {
-    return new Promise((resolve) => {
-      this.listener = (line) => {
-        if (isDone(line)) {
-          this.listener = null;
-          resolve();
-        }
-      };
-      this.worker.postMessage(cmd);
-    });
+    return this.waitFor(
+      () => this.worker.postMessage(cmd),
+      (line, done) => {
+        if (isDone(line)) done();
+      },
+    );
   }
 
   /**
    * Analyse une position. Une seule analyse à la fois : l'appelant attend la fin avant d'en lancer une autre.
    * `onProgress` reçoit une évaluation provisoire à chaque profondeur terminée, pour un affichage immédiat.
+   * Rejette si le moteur n'a pas pu démarrer ou s'il plante pendant l'analyse.
    */
   async analyse(fen: string, depth: number, onProgress?: (partial: RawEval) => void): Promise<RawEval> {
     await this.ready;
@@ -77,8 +139,12 @@ export class StockfishEngine {
       };
     };
 
-    await new Promise<void>((resolve) => {
-      this.listener = (line) => {
+    await this.waitFor(
+      () => {
+        this.worker.postMessage(`position fen ${fen}`);
+        this.worker.postMessage(`go depth ${depth}`);
+      },
+      (line, done) => {
         if (line.startsWith("info") && line.includes(" score ") && !/lowerbound|upperbound/.test(line)) {
           const score = line.match(/score (cp|mate) (-?\d+)/);
           const pv = line.match(/ pv (.+)$/);
@@ -91,22 +157,19 @@ export class StockfishEngine {
           }
         } else if (line.startsWith("bestmove")) {
           best = line.split(" ")[1] ?? null;
-          this.listener = null;
-          resolve();
+          done();
         }
-      };
-      this.worker.postMessage(`position fen ${fen}`);
-      this.worker.postMessage(`go depth ${depth}`);
-    });
+      },
+    );
 
     return snapshot(best);
   }
 
   stop() {
-    this.worker.postMessage("stop");
+    if (!this.broken) this.worker.postMessage("stop");
   }
 
   terminate() {
-    this.worker.terminate();
+    this.crash(new Error("moteur arrêté"));
   }
 }

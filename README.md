@@ -79,7 +79,7 @@ Mise à jour de l'interface (échiquier, liste, graphique, résumé)
 
 ### 2. Analyse par Stockfish
 
-Stockfish tourne dans un **Web Worker**, un fil d'exécution séparé : l'interface reste fluide pendant l'analyse. La communication passe par le protocole **UCI** :
+Stockfish tourne dans un **Web Worker**, un fil d'exécution séparé : l'interface reste fluide pendant l'analyse. Le moteur est **Stockfish 19 « lite single-threaded »** en WebAssembly ([stockfish.js](https://github.com/nmrugg/stockfish.js), fichiers `public/stockfish/stockfish.js` + `stockfish.wasm`, environ 1,9 Mo) : il fonctionne sur n'importe quel hébergement statique, sans en-têtes d'isolation. Si le moteur ne se charge pas ou plante, un message s'affiche avec un bouton « Réessayer ». La communication passe par le protocole **UCI** :
 
 ```
 → uci                         ← uciok
@@ -153,10 +153,10 @@ La profondeur est le nombre de demi-coups que Stockfish calcule à l'avance. Plu
 
 ## Limites connues
 
-- **Moteur ancien** : Stockfish 10 en JavaScript pur, plus lent et moins fort que les versions récentes en WebAssembly
+- **Moteur « lite »** : Stockfish 19 avec un petit réseau de neurones, très fort mais un peu moins que la version complète (≈ 94 Mo, trop lourde pour une page web)
 - **Pas de livre d'ouvertures** : les premiers coups peuvent être classés de façon un peu bruitée
 - **Précision** : calculée avec la formule de Lichess, elle ne correspond pas exactement à celle de chess.com
-- **3D** : la profondeur de champ demande une carte graphique correcte ; sur un appareil ancien, l'animation peut ralentir
+- **3D** : sur petit écran ou écran tactile, la scène est allégée (pas de flou de profondeur) ; elle se met en pause hors écran et devient fixe avec « réduire les animations »
 
 ## Licence
 

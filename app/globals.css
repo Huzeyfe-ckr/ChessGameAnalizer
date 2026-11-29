@@ -184,7 +184,19 @@ body {
   }
 }
 
+/* Apparition du texte d'accueil (indépendante de la scène 3D) */
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .hero-in {
+    animation: hero-in 1000ms ease-out both;
+  }
+
   .piece-land {
     animation: piece-land 160ms ease-out;
   }

@@ -128,26 +128,28 @@ function PlacedPiece({ set, piece, position, rotation = [0, 0, 0], fallen = fals
 }
 
 /** Caméra au ras du plateau, qui avance lentement et suit un peu la souris. */
-function CameraRig() {
+/** Avec « réduire les animations », la caméra se place directement et ne bouge plus. */
+function CameraRig({ still }: { still: boolean }) {
   const { camera, size } = useThree();
   const isMobile = size.width < 768;
   const start = useRef(performance.now());
+  const goal = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((state) => {
     const t = (performance.now() - start.current) / 1000;
-    const intro = 1 - Math.pow(1 - Math.min(1, t / 4), 3); // ease-out sur 4 s
+    const intro = still ? 1 : 1 - Math.pow(1 - Math.min(1, t / 4), 3); // ease-out sur 4 s
     const baseZ = isMobile ? 23 : 15.5;
     const z = baseZ + 3 * (1 - intro);
-    const x = 1 + state.pointer.x * 0.9 + Math.sin(t * 0.2) * 0.25;
-    const y = 1.35 + state.pointer.y * 0.35;
-    camera.position.lerp(new THREE.Vector3(x, y, z), 0.06);
+    const x = still ? 1 : 1 + state.pointer.x * 0.9 + Math.sin(t * 0.2) * 0.25;
+    const y = still ? 1.35 : 1.35 + state.pointer.y * 0.35;
+    camera.position.lerp(goal.set(x, y, z), still ? 1 : 0.06);
     camera.lookAt(FOCUS_TARGET.x, isMobile ? 4.3 : 3, FOCUS_TARGET.z);
   });
 
   return null;
 }
 
-function Scene({ onReady }: { onReady?: () => void }) {
+function Scene({ onReady, still }: { onReady?: () => void; still: boolean }) {
   const set = useChessSet();
 
   useEffect(() => {
@@ -175,18 +177,32 @@ function Scene({ onReady }: { onReady?: () => void }) {
       <PlacedPiece set={set} piece="whiteKnight" position={[5.4, 0, -4.2]} rotation={[0, -2.2, 0]} />
       <PlacedPiece set={set} piece="blackPawn" position={[3, 0, -1.8]} rotation={[0, 0, 0]} />
 
-      {/* Braises et poussière en suspension */}
-      <Sparkles count={40} scale={[16, 7, 12]} position={[1, 3.5, 1]} size={2.4} speed={0.25} color="#ff9a4d" opacity={0.9} />
-      <Sparkles count={110} scale={[18, 8, 14]} position={[1, 4, 0]} size={1.6} speed={0.15} color="#d9c7a8" opacity={0.5} />
+      {/* Braises et poussière en suspension (figées si les animations sont réduites) */}
+      <Sparkles count={40} scale={[16, 7, 12]} position={[1, 3.5, 1]} size={2.4} speed={still ? 0 : 0.25} color="#ff9a4d" opacity={0.9} />
+      <Sparkles count={110} scale={[18, 8, 14]} position={[1, 4, 0]} size={1.6} speed={still ? 0 : 0.15} color="#d9c7a8" opacity={0.5} />
     </>
   );
 }
 
-export default function ChessScene({ onReady }: { onReady?: () => void }) {
+interface ChessSceneProps {
+  onReady?: () => void;
+  /** Faux quand la scène est hors écran ou l'onglet caché : le rendu est alors suspendu. */
+  active?: boolean;
+  /** Préférence « réduire les animations » : une seule image fixe, sans effets animés. */
+  reducedMotion?: boolean;
+  /** Petit écran ou appareil modeste : on allège les ombres et les effets. */
+  lowPower?: boolean;
+}
+
+export default function ChessScene({ onReady, active = true, reducedMotion = false, lowPower = false }: ChessSceneProps) {
+  // « demand » ne redessine que lorsque la scène change : idéal pour une image fixe.
+  const frameloop = !active ? "never" : reducedMotion ? "demand" : "always";
+
   return (
     <Canvas
       shadows
-      dpr={[1, 1.5]}
+      frameloop={frameloop}
+      dpr={lowPower ? [1, 1.25] : [1, 1.5]}
       camera={{ position: [1, 1.4, 16.5], fov: 30, near: 0.1, far: 80 }}
       gl={{ antialias: false, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
@@ -206,7 +222,7 @@ export default function ChessScene({ onReady }: { onReady?: () => void }) {
         intensity={420}
         color="#ffd7a6"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={lowPower ? [1024, 1024] : [2048, 2048]}
         shadow-bias={-0.0004}
         target-position={[1, 0, 1]}
       />
@@ -216,16 +232,24 @@ export default function ChessScene({ onReady }: { onReady?: () => void }) {
       <pointLight position={[1, 4, -10]} intensity={60} distance={30} color="#ff8a3d" />
 
       <Suspense fallback={null}>
-        <Scene onReady={onReady} />
+        <Scene onReady={onReady} still={reducedMotion} />
       </Suspense>
-      <CameraRig />
+      <CameraRig still={reducedMotion} />
 
-      <EffectComposer multisampling={0}>
-        <DepthOfField target={FOCUS_TARGET} worldFocusRange={5} focalLength={0.03} bokehScale={7} />
-        <Bloom luminanceThreshold={0.75} luminanceSmoothing={0.2} intensity={0.7} mipmapBlur />
-        <Noise opacity={0.045} />
-        <Vignette offset={0.25} darkness={0.85} />
-      </EffectComposer>
+      {/* Le flou de profondeur est l'effet le plus coûteux : réservé aux machines confortables. */}
+      {lowPower ? (
+        <EffectComposer multisampling={0}>
+          <Bloom luminanceThreshold={0.75} luminanceSmoothing={0.2} intensity={0.7} mipmapBlur />
+          <Vignette offset={0.25} darkness={0.85} />
+        </EffectComposer>
+      ) : (
+        <EffectComposer multisampling={0}>
+          <DepthOfField target={FOCUS_TARGET} worldFocusRange={5} focalLength={0.03} bokehScale={7} />
+          <Bloom luminanceThreshold={0.75} luminanceSmoothing={0.2} intensity={0.7} mipmapBlur />
+          <Noise opacity={0.045} />
+          <Vignette offset={0.25} darkness={0.85} />
+        </EffectComposer>
+      )}
     </Canvas>
   );
 }
