@@ -12,6 +12,8 @@ import type { Color, MoveClass } from "@/types/chess";
 
 const FILES = "abcdefgh";
 const PROMOTIONS = ["q", "r", "b", "n"] as const;
+/** Plateau en bois (cases dessinées dans l'image) : voir scripts/wood-board.py. */
+const WOOD_URL = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/board/wood.svg`;
 /** Distance (px) à partir de laquelle un appui devient un glisser-déposer. */
 const DRAG_THRESHOLD = 6;
 
@@ -253,8 +255,8 @@ export function Board({ fen, lastMove, badge, arrow, flipped, onMove, onIllegal 
           onFocus={() => setCursor(name)}
           onKeyDown={(e) => onSquareKey(e, name)}
           className={`relative flex items-center justify-center focus-visible:z-30 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-brand-light ${
-            light ? "bg-sq-light" : "bg-sq-dark"
-          } ${interactive ? "cursor-pointer touch-none" : "cursor-default"}`}
+            interactive ? "cursor-pointer touch-none" : "cursor-default"
+          }`}
         >
           {isLast && <span className="absolute inset-0 bg-sq-highlight" />}
           {selected === name && <span className="absolute inset-0 bg-sq-selected" />}
@@ -305,7 +307,8 @@ export function Board({ fen, lastMove, badge, arrow, flipped, onMove, onIllegal 
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
-      className={`board-container relative grid size-board select-none grid-cols-8 grid-rows-8 overflow-hidden rounded-md shadow-2xl shadow-black/50 ${
+      style={{ backgroundImage: `url(${WOOD_URL})` }}
+      className={`board-container relative grid size-board select-none grid-cols-8 grid-rows-8 overflow-hidden rounded-md bg-sq-dark bg-cover shadow-2xl shadow-black/50 ${
         dragging ? "cursor-grabbing" : ""
       }`}
     >

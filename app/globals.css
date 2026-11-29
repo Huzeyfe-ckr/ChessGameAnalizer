@@ -20,8 +20,9 @@
   --color-gold-strong: #d4975c;
   --color-danger: #e5735e;
 
-  --color-sq-light: #e6d3ae;
-  --color-sq-dark: #a26f48;
+  /* Teintes moyennes du bois de public/board/wood.svg (coordonnées, promotion) */
+  --color-sq-light: #e3c48f;
+  --color-sq-dark: #8a5a33;
   --color-sq-highlight: rgb(255 196 87 / 0.45);
   --color-arrow: #f0a43c;
   --color-piece-white: #fffaf1;
