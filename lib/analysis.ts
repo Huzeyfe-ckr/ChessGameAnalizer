@@ -13,10 +13,6 @@ export function winPercent(cp: number): number {
   return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * c)) - 1);
 }
 
-export function accuracyFromDelta(delta: number): number {
-  return Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * delta) - 3.1669));
-}
-
 export function formatEval(ev: PositionEval | null | undefined): string {
   if (!ev) return "…";
   if (ev.mate !== null) {
@@ -141,11 +137,5 @@ export function classifyMove({ move, before, after, prevMove, prevResult, isBook
   else if (delta < 20) cls = "mistake";
   else cls = "blunder";
 
-  return { cls, delta, accuracy: accuracyFromDelta(delta), color: move.color as Color };
-}
-
-export function playerAccuracy(results: (MoveResult | null)[], color: Color): number | null {
-  const own = results.filter((r): r is MoveResult => r !== null && r.color === color);
-  if (!own.length) return null;
-  return own.reduce((sum, r) => sum + r.accuracy, 0) / own.length;
+  return { cls, delta, color: move.color as Color };
 }

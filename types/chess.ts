@@ -33,7 +33,6 @@ export interface MoveResult {
   cls: MoveClass;
   /** Perte de chances de gain (0-100) pour le joueur qui a joué le coup. */
   delta: number;
-  accuracy: number;
   color: Color;
 }
 

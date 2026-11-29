@@ -27,7 +27,7 @@ Tu colles le PGN d'une partie chess.com, et l'application évalue chaque coup, r
 - **Variantes d'entraînement** : depuis n'importe quel coup, joue autre chose pour explorer, puis reviens à la ligne principale (boutons « Réessayer » et « Jouer le meilleur coup »)
 - **Suggestions** : flèche du coup conseillé et suite du moteur, activables ou non
 - **Sons** (synthétisés, sans fichier audio) et **vibrations** sur mobile pour les coups, prises, échecs, roques, promotions et fins de partie, chacun avec son réglage
-- **Précision de chaque joueur**, et le nombre de coups dans chaque catégorie
+- **Précision de chaque joueur** (méthode Lichess), **Elo estimé** pour la partie, et le nombre de coups dans chaque catégorie
 - **Barre d'évaluation** et **graphique de la partie** (cliquable pour aller à un coup)
 - **Navigation** : boutons et clavier (← →, ↑ ↓, Début, Fin), plateau retournable
 
@@ -133,10 +133,12 @@ Exemple : avant ton coup tu as 70 % de chances de gagner, après tu n'en as plus
 Chaque coup reçoit une précision entre 0 et 100, à partir de sa perte (formule Lichess) :
 
 ```
-précision = 103.1668 × e^(−0.04354 × perte) − 3.1669
+précision = 103.1668 × e^(−0.04354 × perte) − 3.1669 + 1
 ```
 
-Un coup sans perte vaut 100. La précision d'un joueur est la **moyenne** de ses coups.
+Un coup sans perte vaut 100 (le « + 1 » est le bonus d'incertitude de Lichess). La précision d'un joueur suit la méthode de Lichess (`lib/rating.ts`) : la moyenne de ses coups **pondérée par la volatilité** de la position (une erreur dans une position tendue compte davantage), combinée à la **moyenne harmonique**, qui punit fortement les gaffes.
+
+L'**Elo estimé** convertit cette précision en ordre de grandeur, à l'aide d'une table indicative. Il n'est affiché qu'une fois toute la partie analysée, et seulement si chaque joueur a joué au moins 10 coups.
 
 ### 6. Profondeur d'analyse
 
@@ -155,7 +157,7 @@ La profondeur est le nombre de demi-coups que Stockfish calcule à l'avance. Plu
 
 - **Moteur « lite »** : Stockfish 19 avec un petit réseau de neurones, très fort mais un peu moins que la version complète (≈ 94 Mo, trop lourde pour une page web)
 - **Pas de livre d'ouvertures** : les premiers coups peuvent être classés de façon un peu bruitée
-- **Précision** : calculée avec la formule de Lichess, elle ne correspond pas exactement à celle de chess.com
+- **Précision et Elo estimé** : calculés avec la méthode publique de Lichess. chess.com utilise ses propres formules (CAPS², « Game Rating »), non publiées, avec un autre moteur et une autre profondeur : les chiffres ne peuvent pas être identiques
 - **3D** : sur petit écran ou écran tactile, la scène est allégée (pas de flou de profondeur) ; elle se met en pause hors écran et devient fixe avec « réduire les animations »
 
 ## Licence

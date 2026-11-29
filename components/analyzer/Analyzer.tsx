@@ -17,7 +17,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ToggleButton } from "@/components/ui/ToggleButton";
 import { useGameAnalysis } from "@/hooks/useGameAnalysis";
 import { useSettings } from "@/hooks/useSettings";
-import { playerAccuracy } from "@/lib/analysis";
+import { gameAccuracy } from "@/lib/rating";
 import { feedback, feedbackForMove, unlockAudio, vibrationSupported } from "@/lib/feedback";
 import { openingName } from "@/lib/openings";
 import { mainlineAnchor, nextId, pathTo, variationRoot } from "@/lib/tree";
@@ -72,6 +72,8 @@ export function Analyzer() {
   // Données de la ligne principale pour le graphique, le résumé et la précision.
   const mainEvals = useMemo(() => mainIds.map((id) => evals[id] ?? null), [mainIds, evals]);
   const mainResults = useMemo(() => mainIds.slice(1).map((id) => results[id] ?? null), [mainIds, results]);
+  // Précision façon Lichess, recalculée au fil de l'analyse (jusqu'à la première position non analysée).
+  const stats = useMemo(() => gameAccuracy(mainEvals, tree.nodes[tree.rootId].fen.split(" ")[1] === "b" ? "b" : "w"), [mainEvals, tree.nodes, tree.rootId]);
   const graphPly = useMemo(() => mainIds.indexOf(mainlineAnchor(tree, tree.currentId)), [mainIds, tree]);
 
   // Son et vibration à chaque changement de position (coup joué, navigation, retour en arrière).
@@ -161,8 +163,8 @@ export function Analyzer() {
     return () => window.removeEventListener("keydown", onKey);
   }, [back, forward, toStart, toEnd, flip]);
 
-  const white = { name: tree.white, color: "w" as const, accuracy: playerAccuracy(mainResults, "w") };
-  const black = { name: tree.black, color: "b" as const, accuracy: playerAccuracy(mainResults, "b") };
+  const white = { name: tree.white, color: "w" as const, accuracy: stats.w?.accuracy ?? null };
+  const black = { name: tree.black, color: "b" as const, accuracy: stats.b?.accuracy ?? null };
   const top = flipped ? white : black;
   const bottom = flipped ? black : white;
 
@@ -290,7 +292,7 @@ export function Analyzer() {
 
         {tab === "summary" &&
           (hasMoves ? (
-            <Summary results={mainResults} white={tree.white} black={tree.black} />
+            <Summary results={mainResults} stats={stats} complete={progress === 1} white={tree.white} black={tree.black} />
           ) : (
             <p className="flex-1 p-5 text-sm text-ink-soft">Aucun coup pour l’instant : joue sur l’échiquier ou importe une partie.</p>
           ))}
