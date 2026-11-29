@@ -180,7 +180,19 @@ body {
   }
 }
 
+/* Retournement de l'échiquier : léger fondu-zoom à chaque changement de côté */
+@keyframes board-turn {
+  from {
+    opacity: 0.35;
+    transform: scale(0.97) rotate(-4deg);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .board-turn {
+    animation: board-turn 220ms ease-out;
+  }
+
   .hero-in {
     animation: hero-in 1000ms ease-out both;
   }

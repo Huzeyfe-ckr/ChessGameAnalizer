@@ -308,7 +308,7 @@ export function Board({ fen, lastMove, badge, arrow, flipped, onMove, onIllegal 
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
       style={{ backgroundImage: `url(${WOOD_URL})` }}
-      className={`board-container relative grid size-board select-none grid-cols-8 grid-rows-8 overflow-hidden rounded-md bg-sq-dark bg-cover shadow-2xl shadow-black/50 ${
+      className={`board-container board-turn relative grid size-board select-none grid-cols-8 grid-rows-8 overflow-hidden rounded-md bg-sq-dark bg-cover shadow-2xl shadow-black/50 ${
         dragging ? "cursor-grabbing" : ""
       }`}
     >

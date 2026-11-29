@@ -48,6 +48,7 @@ export function Analyzer() {
   const { settings, toggle } = useSettings();
   const canVibrate = useSyncExternalStore(noSubscribe, vibrationSupported, () => false);
   const [flipped, setFlipped] = useState(false);
+  const flip = useCallback(() => setFlipped((f) => !f), []);
   const [tab, setTab] = useState<Tab>("import");
 
   const node = tree.nodes[tree.currentId];
@@ -132,9 +133,16 @@ export function Analyzer() {
   // Navigation au clavier dans la partie (hors échiquier et champs de saisie, qui ont leurs propres touches).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      if (["TEXTAREA", "SELECT", "INPUT"].includes(target.tagName) || target.closest("[data-board]")) return;
+      const target = e.target instanceof Element ? e.target : null;
+      if (target && ["TEXTAREA", "SELECT", "INPUT"].includes(target.tagName)) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // « X » retourne l'échiquier, comme sur chess.com (y compris quand une case a le focus).
+      if (e.key === "x" || e.key === "X") {
+        e.preventDefault();
+        flip();
+        return;
+      }
+      if (target?.closest("[data-board]")) return;
       const actions: Record<string, () => void> = {
         ArrowLeft: back,
         ArrowRight: forward,
@@ -151,19 +159,19 @@ export function Analyzer() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [back, forward, toStart, toEnd]);
+  }, [back, forward, toStart, toEnd, flip]);
 
   const white = { name: tree.white, color: "w" as const, accuracy: playerAccuracy(mainResults, "w") };
   const black = { name: tree.black, color: "b" as const, accuracy: playerAccuracy(mainResults, "b") };
   const top = flipped ? white : black;
   const bottom = flipped ? black : white;
 
-  const navigation: { label: string; icon: IconName; action: () => void; disabled?: boolean; primary?: boolean }[] = [
+  const navigation: { label: string; icon: IconName; action: () => void; disabled?: boolean; primary?: boolean; pressed?: boolean }[] = [
     { label: "Début de la partie (↑)", icon: "start", action: toStart, disabled: !parent },
     { label: "Coup précédent (←)", icon: "back", action: back, disabled: !parent },
     { label: "Coup suivant (→)", icon: "forward", action: forward, disabled: !hasNext, primary: true },
     { label: "Fin de la ligne (↓)", icon: "end", action: toEnd, disabled: !hasNext },
-    { label: "Retourner l’échiquier", icon: "flip", action: () => setFlipped((f) => !f) },
+    { label: "Retourner l’échiquier (X)", icon: "flip", action: flip, pressed: flipped },
   ];
 
   return (
@@ -175,6 +183,7 @@ export function Analyzer() {
           <PlayerRow {...top} />
           <EvalBar evaluation={evalNow} flipped={flipped} />
           <Board
+            key={flipped ? "black-side" : "white-side"}
             fen={node.fen}
             lastMove={node.move}
             badge={result?.cls ?? null}
@@ -336,7 +345,7 @@ export function Analyzer() {
         {/* Navigation */}
         <div className="grid grid-cols-5 gap-2 border-t border-line p-3">
           {navigation.map((item) => (
-            <Button key={item.icon} variant={item.primary ? "accent" : "secondary"} aria-label={item.label} title={item.label} disabled={item.disabled} onClick={item.action}>
+            <Button key={item.icon} variant={item.primary ? "accent" : "secondary"} aria-label={item.label} title={item.label} aria-pressed={item.pressed} disabled={item.disabled} onClick={item.action}>
               <Icon name={item.icon} />
             </Button>
           ))}
