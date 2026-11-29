@@ -77,9 +77,10 @@ export function gameAccuracy(evals: (PositionEval | null)[], startColor: Color =
  * de l'adversaire et du type de position.
  */
 const ACCURACY_TO_ELO: [accuracy: number, elo: number][] = [
-  [40, 200],
-  [55, 400],
-  [65, 650],
+  // Bas de l'échelle recalé sur une partie chess.com réelle (précision 45,5 → 100 ; 65,8 → 600).
+  [45, 100],
+  [55, 300],
+  [66, 600],
   [72, 900],
   [78, 1200],
   [83, 1500],

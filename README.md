@@ -22,7 +22,7 @@ Tu colles le PGN d'une partie chess.com, et l'application évalue chaque coup, r
 - **Échiquier interactif** : joue les coups au clic, au glisser-déposer ou au clavier, avec coups légaux affichés, roque, prise en passant et choix de la promotion
 - **Import d'un PGN chess.com** (les commentaires d'horloge `{[%clk …]}` sont gérés) ou d'une simple liste de coups (`1. e4 e5 2. Nf3 …`)
 - **Analyse de chaque position** par Stockfish, avec une profondeur réglable de 10 à 18 ; les positions explorées à la main sont analysées à la volée
-- **Badges de classification** : Brillant !!, Coup clé !, Meilleur coup ★, Excellent, Bon, Théorique, Forcé, Imprécision ?!, Coup manqué, Erreur ?, Gaffe ??
+- **Badges de classification**, avec les mêmes noms que chess.com : Brillant !!, Excellent !, Meilleur ★, Très bien 👍, Bon ✓, Théorique, Forcé, Imprécision ?!, Manqué ✕, Erreur ?, Gaffe ??
 - **Explications en français** pour chaque coup : matériel gagné ou perdu, menace, meilleur coup et suite proposée, variation de l'évaluation
 - **Variantes d'entraînement** : depuis n'importe quel coup, joue autre chose pour explorer, puis reviens à la ligne principale (boutons « Réessayer » et « Jouer le meilleur coup »)
 - **Suggestions** : flèche du coup conseillé et suite du moteur, activables ou non
@@ -118,11 +118,15 @@ Pour un coup joué, on compare la probabilité de gain **du joueur qui a joué**
 
 | Règle (dans l'ordre) | Classification |
 |---|---|
-| Un seul coup légal possible | Forcé □ |
-| Le coup joué est celui de Stockfish, ou il donne mat | Meilleur coup ★ |
-| Perte < 2 % | Excellent ! |
+| Position du livre d'ouvertures | Théorique |
+| Un seul coup légal possible | Forcé → |
+| Meilleur coup (ou perte < 2 %) qui sacrifie une pièce, sans se retrouver perdant | Brillant !! |
+| Coup de Stockfish alors que le 2ᵉ choix faisait perdre au moins 12 % | Excellent ! |
+| Le coup joué est celui de Stockfish, ou il donne mat | Meilleur ★ |
+| Perte < 2 % | Très bien 👍 |
 | Perte < 5 % | Bon ✓ |
 | Perte < 10 % | Imprécision ?! |
+| L'adversaire venait de se tromper (perte ≥ 10 %) et l'occasion n'est pas saisie | Manqué ✕ |
 | Perte < 20 % | Erreur ? |
 | Perte ≥ 20 % | Gaffe ?? |
 

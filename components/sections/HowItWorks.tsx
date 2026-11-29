@@ -14,7 +14,7 @@ const STEPS = [
   {
     n: "03",
     title: "Comprends tes erreurs",
-    text: "Chaque coup est classé, de « Meilleur coup » à « Gaffe », avec le coup que tu aurais dû jouer.",
+    text: "Chaque coup est classé, de « Meilleur » à « Gaffe », avec le coup que tu aurais dû jouer.",
   },
 ];
 
