@@ -8,7 +8,7 @@ import * as THREE from "three";
 
 const MODEL_URL = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/models/chess-set.glb`;
 
-/** Noms des pièces dans le fichier chess-set.glb. */
+/** Noms des pièces dans le fichier chess-set.glb  */
 const PIECES = {
   whiteKing: ["White_chess_side001"],
   whiteQueen: ["Plane001"],
